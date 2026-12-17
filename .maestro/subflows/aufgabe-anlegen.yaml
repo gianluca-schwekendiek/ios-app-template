@@ -1,0 +1,11 @@
+# Erwartet env TITEL.
+appId: ${APP_ID}
+---
+- tapOn:
+    id: 'add-task'
+- tapOn:
+    id: 'task-title'
+- inputText: ${TITEL}
+- tapOn:
+    id: 'task-submit'
+- assertVisible: ${TITEL + ' bearbeiten'}

@@ -1,0 +1,32 @@
+appId: ${APP_ID}
+name: 'E2E - Aufgabe anlegen, abhaken, umbenennen, löschen'
+tags:
+  - e2e
+---
+- runFlow: ../subflows/neustart.yaml
+- runFlow:
+    file: ../subflows/aufgabe-anlegen.yaml
+    env:
+      TITEL: 'Milch kaufen'
+- assertVisible: '1 offene Aufgabe'
+
+- tapOn: 'Milch kaufen erledigt'
+- assertVisible: 'Alles erledigt'
+
+- tapOn: 'Milch kaufen bearbeiten'
+- tapOn:
+    id: 'task-title'
+- eraseText
+- inputText: 'Hafermilch kaufen'
+- tapOn:
+    id: 'task-submit'
+- assertVisible: 'Hafermilch kaufen bearbeiten'
+
+- tapOn: 'Hafermilch kaufen bearbeiten'
+- tapOn:
+    id: 'task-delete'
+- tapOn: 'Abbrechen'
+- tapOn:
+    id: 'task-delete'
+- tapOn: 'Löschen'
+- assertVisible: 'Noch keine Aufgaben'

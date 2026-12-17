@@ -1,0 +1,39 @@
+appId: ${APP_ID}
+name: 'Galerie - Screenshots aller Bildschirme für die Design-Prüfung'
+tags:
+  - galerie
+---
+- runFlow: ../subflows/neustart.yaml
+- takeScreenshot: 01-leer-hell
+- runFlow:
+    file: ../subflows/aufgabe-anlegen.yaml
+    env:
+      TITEL: 'Milch kaufen'
+- runFlow:
+    file: ../subflows/aufgabe-anlegen.yaml
+    env:
+      TITEL: 'Ein Titel, der so lang ist, dass er auf dem iPhone umbrechen muss'
+- tapOn: 'Milch kaufen erledigt'
+- takeScreenshot: 02-liste-hell
+- tapOn:
+    id: 'add-task'
+- assertVisible:
+    id: 'task-title'
+- takeScreenshot: 03-neue-aufgabe-hell
+- killApp
+- launchApp
+- runFlow:
+    file: ../subflows/tab-oeffnen.yaml
+    env:
+      TAB: 'Einstellungen'
+- takeScreenshot: 04-einstellungen-hell
+- tapOn:
+    id: 'appearance'
+- tapOn: 'Dunkel'
+- waitForAnimationToEnd
+- takeScreenshot: 05-einstellungen-dunkel
+- runFlow:
+    file: ../subflows/tab-oeffnen.yaml
+    env:
+      TAB: 'Aufgaben'
+- takeScreenshot: 06-liste-dunkel

@@ -1,0 +1,8 @@
+# Startet die App mit leerem Speicher.
+appId: ${APP_ID}
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'Noch keine Aufgaben'
+    timeout: 120000

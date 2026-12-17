@@ -1,0 +1,63 @@
+name: iOS bauen
+description: Erzeugt das native Projekt und baut die App ohne Apple-Zertifikat. Setzt npm ci voraus.
+
+inputs:
+  platform:
+    description: simulator oder device
+    required: true
+  configuration:
+    description: Release (JavaScript eingebettet) oder Debug (verbindet sich mit Metro)
+    required: true
+
+outputs:
+  app-path:
+    description: Pfad zum fertigen .app-Paket
+    value: ${{ steps.build.outputs.app-path }}
+
+runs:
+  using: composite
+  steps:
+    - name: Natives Projekt erzeugen
+      run: npx expo prebuild --platform ios --no-install
+      shell: bash
+
+    - uses: actions/cache@v6
+      with:
+        path: |
+          ~/Library/Caches/CocoaPods
+          ~/.cocoapods
+        key: pods-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+        restore-keys: pods-${{ runner.os }}-
+
+    - run: pod install
+      working-directory: ios
+      shell: bash
+
+    - name: App kompilieren
+      id: build
+      shell: bash
+      env:
+        PLATFORM: ${{ inputs.platform }}
+        CONFIGURATION: ${{ inputs.configuration }}
+      run: |
+        set -o pipefail
+        workspace=$(ls -d ios/*.xcworkspace)
+        scheme=$(basename "$workspace" .xcworkspace)
+
+        if [ "$PLATFORM" = simulator ]; then
+          sdk=iphonesimulator
+          options=(-destination 'generic/platform=iOS Simulator' ARCHS=arm64)
+        else
+          sdk=iphoneos
+          options=(-destination 'generic/platform=iOS'
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=)
+        fi
+
+        xcodebuild build -workspace "$workspace" -scheme "$scheme" \
+          -configuration "$CONFIGURATION" -sdk "$sdk" -derivedDataPath build \
+          "${options[@]}" COMPILER_INDEX_STORE_ENABLE=NO \
+          | tee xcodebuild.log | grep -E '(error|warning: Run script|BUILD|Signing)[: ]' \
+          || { tail -n 60 xcodebuild.log; exit 1; }
+
+        app=$(ls -d "build/Build/Products/$CONFIGURATION-$sdk/"*.app)
+        echo "app-path=$app" >> "$GITHUB_OUTPUT"

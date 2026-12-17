@@ -1,0 +1,25 @@
+appId: ${APP_ID}
+name: 'E2E - Daten überstehen einen Neustart der App'
+tags:
+  - e2e
+---
+- runFlow: ../subflows/neustart.yaml
+- runFlow:
+    file: ../subflows/aufgabe-anlegen.yaml
+    env:
+      TITEL: 'Fertig'
+- tapOn: 'Fertig erledigt'
+- runFlow:
+    file: ../subflows/tab-oeffnen.yaml
+    env:
+      TAB: 'Einstellungen'
+# iOS schaltet nur um, wenn der Schalter selbst getroffen wird, nicht die Beschriftung.
+- tapOn:
+    id: 'hide-completed'
+    point: '88%,50%'
+
+- killApp
+- launchApp
+
+- assertVisible: 'Alles erledigt'
+- assertNotVisible: 'Fertig bearbeiten'

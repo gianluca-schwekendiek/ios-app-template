@@ -1,0 +1,10 @@
+package-lock.json
+dist/
+coverage/
+playwright-report/
+test-results/
+artifacts/
+ios/
+.expo/
+expo-env.d.ts
+assets/expo.icon/

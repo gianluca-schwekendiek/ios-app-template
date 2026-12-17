@@ -1,0 +1,16 @@
+appId: ${APP_ID}
+name: 'Blackbox - Deep Links, auch ungültige'
+tags:
+  - blackbox
+---
+- runFlow: ../subflows/neustart.yaml
+- openLink: ${SCHEME}://task/gibt-es-nicht
+- tapOn:
+    text: 'Open|Öffnen'
+    optional: true
+- extendedWaitUntil:
+    visible: 'Aufgabe nicht gefunden'
+    timeout: 60000
+- killApp
+- launchApp
+- assertVisible: 'Noch keine Aufgaben'

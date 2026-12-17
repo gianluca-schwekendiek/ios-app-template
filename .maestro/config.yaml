@@ -1,0 +1,5 @@
+flows:
+  - 'smoke/*'
+  - 'e2e/*'
+  - 'blackbox/*'
+  - 'galerie/*'

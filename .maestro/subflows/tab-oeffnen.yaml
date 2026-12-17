@@ -1,0 +1,7 @@
+# Erwartet env TAB. Sucht nur in der Tab-Leiste, weil Überschriften gleich heißen können.
+appId: ${APP_ID}
+---
+- tapOn:
+    text: ${TAB}
+    childOf:
+      text: 'Tab Bar|Tableiste'

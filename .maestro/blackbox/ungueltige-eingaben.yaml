@@ -1,0 +1,27 @@
+appId: ${APP_ID}
+name: 'Blackbox - Ungültige und ungewöhnliche Eingaben'
+tags:
+  - blackbox
+---
+- runFlow: ../subflows/neustart.yaml
+- tapOn:
+    id: 'add-task'
+
+# Nur Leerzeichen: Der Button bleibt gesperrt.
+- tapOn:
+    id: 'task-title'
+- inputText: '   '
+- assertVisible:
+    id: 'task-submit'
+    enabled: false
+
+# Über der Längengrenze: verständliche Meldung statt stillem Abschneiden.
+- inputText: ${'x'.repeat(121)}
+- assertVisible: 'Höchstens 120 Zeichen'
+- eraseText: 130
+
+# Sonderzeichen landen unverändert in der Liste.
+- inputText: '<b>Fett</b> & 100 % äöüß'
+- tapOn:
+    id: 'task-submit'
+- assertVisible: '<b>Fett</b> & 100 % äöüß bearbeiten'

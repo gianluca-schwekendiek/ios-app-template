@@ -1,0 +1,21 @@
+appId: ${APP_ID}
+name: 'Blackbox - Wechsel in den Hintergrund und Drehen'
+tags:
+  - blackbox
+---
+- runFlow: ../subflows/neustart.yaml
+- tapOn:
+    id: 'add-task'
+- tapOn:
+    id: 'task-title'
+- inputText: 'Halbfertiger Entwurf'
+- pressKey: Home
+- launchApp:
+    stopApp: false
+- assertVisible: 'Halbfertiger Entwurf'
+- setOrientation: LANDSCAPE_LEFT
+- assertVisible: 'Halbfertiger Entwurf'
+- setOrientation: PORTRAIT
+- tapOn:
+    id: 'task-submit'
+- assertVisible: 'Halbfertiger Entwurf bearbeiten'

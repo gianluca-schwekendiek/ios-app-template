@@ -1,0 +1,66 @@
+name: IPA fürs iPhone
+
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: release läuft eigenständig, development lädt den Code live vom PC
+        type: choice
+        options: [release, development]
+        default: release
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      VARIANT: ${{ inputs.variant || 'release' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+
+      - id: app
+        uses: ./.github/actions/ios-build
+        with:
+          platform: device
+          configuration: ${{ inputs.variant == 'development' && 'Debug' || 'Release' }}
+
+      - name: IPA verpacken
+        env:
+          APP_PATH: ${{ steps.app.outputs.app-path }}
+        run: |
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry "$(jq -r .expo.slug app.json)-$VARIANT.ipa" Payload
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ipa-${{ env.VARIANT }}
+          path: '*.ipa'
+          retention-days: 30
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: ipa-release
+      - name: GitHub-Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" ./*.ipa --generate-notes --verify-tag

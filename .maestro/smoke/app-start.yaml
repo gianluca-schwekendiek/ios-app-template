@@ -1,0 +1,16 @@
+appId: ${APP_ID}
+name: 'Smoke - App startet und alle Tabs öffnen'
+tags:
+  - smoke
+---
+- runFlow: ../subflows/neustart.yaml
+- runFlow:
+    file: ../subflows/tab-oeffnen.yaml
+    env:
+      TAB: 'Einstellungen'
+- assertVisible: 'Erledigte ausblenden'
+- runFlow:
+    file: ../subflows/tab-oeffnen.yaml
+    env:
+      TAB: 'Aufgaben'
+- assertVisible: 'Noch keine Aufgaben'

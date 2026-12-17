@@ -1,0 +1,23 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+
+  # Alle übrigen Pakete gibt das Expo-SDK vor: npx expo install --fix
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    allow:
+      - dependency-name: '@axe-core/playwright'
+      - dependency-name: '@playwright/test'
+      - dependency-name: prettier
+      - dependency-name: zustand
+    groups:
+      werkzeuge:
+        patterns: ['*']
