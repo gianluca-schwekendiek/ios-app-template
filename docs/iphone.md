@@ -5,8 +5,11 @@ Drei Wege, vom schnellsten zum eigenständigsten.
 ## 1. Expo Go (für den Alltag)
 
 1. **Expo Go** aus dem App Store laden.
-2. iPhone und PC ins selbe WLAN bringen.
-3. `npm start` ausführen und den QR-Code mit der Kamera scannen.
+2. Kostenloses Konto auf [expo.dev](https://expo.dev/signup) anlegen und an beiden Stellen mit
+   **demselben** Konto anmelden: am PC mit `npx expo login`, auf dem iPhone in Expo Go über das
+   Konto-Symbol oben rechts. Ohne Anmeldung öffnet Expo Go auf echten iPhones kein Projekt.
+3. iPhone und PC ins selbe WLAN bringen.
+4. `npm start` ausführen und den QR-Code mit der Kamera scannen.
 
 Änderungen am Code erscheinen sofort. Expo Go enthält die Expo-Pakete, aber keine fremden nativen
 Bibliotheken. Die App im Store unterstützt immer nur ein SDK, aktuell 58. Meldet sie nach einem Update
